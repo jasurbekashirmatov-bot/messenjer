@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Messenjer</string>
+    <string name="title_activity_main">Messenjer</string>
+    <string name="package_name">com.messenjer.app</string>
+    <string name="custom_url_scheme">com.messenjer.app</string>
+</resources>

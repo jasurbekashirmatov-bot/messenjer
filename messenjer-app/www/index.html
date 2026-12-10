@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Messenjer</title>
+<meta name="claude:search" content="Messenjer ilovasi prototipi: chat, guruh va kanallar bilan ishlaydigan oddiy messenjer. Foydalanuvchi telefon raqamsiz, username va parol bilan ro‘yxatdan o‘tadi, Gmail ulaydi, xabar va rasm yuboradi. Telegram yoki WhatsApp Web’ga o‘xshash ikki ustunli ko‘rinish. Ma’lumotlar brauzerda saqlanadi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--panel:#f4f6f8;--line:#e2e6ea;--tx:#1b2430;--mut:#6b7785;--acc:#2a7de1;--acctx:#fff;--me:#d8eafd;--other:#fff;--chatbg:#eef2f6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17212b;--panel:#1e2a36;--line:#2b3a49;--tx:#e8eef4;--mut:#8b9aab;--acc:#3b8fef;--me:#2b5278;--other:#222f3d;--chatbg:#0e1621;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17212b;--panel:#1e2a36;--line:#2b3a49;--tx:#e8eef4;--mut:#8b9aab;--acc:#3b8fef;--me:#2b5278;--other:#222f3d;--chatbg:#0e1621;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+#app{display:flex;height:100%}
+#side{width:340px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg)}
+#main{flex:1;display:flex;flex-direction:column;background:var(--chatbg);min-width:0}
+.top{display:flex;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
+.top input{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:8px 14px;outline:none;min-width:0}
+.ib{border:0;background:var(--panel);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;flex:none}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--acc);border-color:var(--acc)}
+#list{flex:1;overflow:auto}
+.item{display:flex;gap:10px;padding:10px 12px;cursor:pointer;align-items:center}
+.item:hover,.item.on{background:var(--panel)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;flex:none}
+.meta{min-width:0;flex:1}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{color:var(--mut);font-size:12px}
+#newbox{display:none;padding:10px;border-bottom:1px solid var(--line);gap:6px;flex-direction:column;background:var(--panel)}
+#newbox.show{display:flex}
+#newbox input,#newbox select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+.btn{background:var(--acc);color:var(--acctx,#fff);border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+#head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+#back{display:none}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:6px}
+.b{max-width:min(520px,80%);padding:7px 11px;border-radius:14px;background:var(--other);word-wrap:break-word;white-space:pre-wrap;align-self:flex-start;border-bottom-left-radius:4px}
+.b.me{background:var(--me);align-self:flex-end;border-radius:14px;border-bottom-right-radius:4px}
+.b .who{font-size:12px;font-weight:600;color:var(--acc)}
+.b img{max-width:100%;border-radius:8px;display:block;margin:2px 0}
+.b .t{font-size:11px;color:var(--mut);text-align:right}
+#bar{display:flex;gap:8px;padding:10px;background:var(--bg);border-top:1px solid var(--line);align-items:center}
+#bar input[type=text]{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:10px 14px;outline:none;min-width:0}
+#empty{margin:auto;color:var(--mut);text-align:center;padding:20px}
+#ro{padding:14px;text-align:center;color:var(--mut);background:var(--bg);border-top:1px solid var(--line)}
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:5;padding:20px}
+#login .card{width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:12px}
+#login h1{margin:0;font-size:28px}
+#login p{margin:0;color:var(--mut);font-size:14px}
+#login input{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+#a1,#a2,#af{display:flex;flex-direction:column;gap:10px}
+.fld{display:flex;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 10px}
+#login .fld input{flex:1;border:0;background:none;outline:none;padding:12px 4px;min-width:0}
+.fld .at{color:var(--mut)}
+#ok{font-weight:700}
+.good{color:#2eae5b}.bad{color:#e04b4b}
+.hint{font-size:13px;color:var(--mut);text-align:left;min-height:18px}
+.lnk{color:var(--acc);cursor:pointer;font-size:14px;background:none;border:0}
+#pq{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+#pq .box{background:var(--bg);border-radius:14px;padding:20px;max-width:320px;text-align:center;display:flex;flex-direction:column;gap:12px}
+#pq .row{display:flex;gap:8px}#pq .row button{flex:1}
+.btn.sec{background:var(--panel);color:var(--tx)}
+.btn:disabled{opacity:.45;cursor:default}
+#cbox{display:flex;flex-direction:column;gap:10px}
+#me{padding:6px 12px;font-size:12px;color:var(--mut);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.hide{display:none!important}
+@media (max-width:700px){
+ #side{width:100%}
+ #main{position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateX(100%);transition:transform .2s;z-index:3}
+ #app.chat #main{transform:none}
+ #back{display:grid}
+}
+:root{--hd:#3390ec;--out:#e1ffc7;--in:#fff;--bgp:linear-gradient(160deg,#cfe8b8,#7db59c)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hd:#212d3b;--out:#2b5278;--in:#182533;--bgp:#0e1621}}
+:root[data-theme="dark"]{--hd:#212d3b;--out:#2b5278;--in:#182533;--bgp:#0e1621}
+#side{position:relative;overflow:hidden}
+#main{background:var(--bgp)}
+.top{background:var(--hd);color:#fff;border:0;padding:8px 10px}
+.top input{background:rgba(255,255,255,.2);border:0;color:#fff}
+.top input::placeholder{color:rgba(255,255,255,.75)}
+.top .ib{background:none;color:#fff}
+.tabs{background:var(--hd);border:0}
+.tabs button{color:rgba(255,255,255,.7)}
+.tabs button.on{color:#fff;border-color:#fff}
+.item{padding:8px 14px;gap:12px}
+.av{width:54px;height:54px;font-size:20px}
+.nm{font-size:16px}.lm{font-size:15px}
+.tm{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ck{color:var(--acc);letter-spacing:-3px;margin-right:3px}
+.bdg{background:#4fae4e;color:#fff;border-radius:11px;min-width:22px;height:22px;padding:0 6px;display:grid;place-items:center;font-size:13px;font-weight:600}
+#plus{position:absolute;right:16px;bottom:18px;width:56px;height:56px;background:var(--acc);color:#fff;font-size:0;box-shadow:0 3px 10px rgba(0,0,0,.35);z-index:2}
+#plus::after{content:'✎';font-size:24px}
+#head{background:var(--hd);color:#fff;border:0}
+#head .lm{color:rgba(255,255,255,.75)}
+#back{background:none;color:#fff}
+#msgs{padding:10px 10px 6px}
+.b{background:var(--in);color:var(--tx);box-shadow:0 1px 1px rgba(0,0,0,.13);border-radius:12px 12px 12px 4px;padding:6px 9px 4px}
+.b.me{background:var(--out);border-radius:12px 12px 4px 12px}
+.b .t .ck{color:#4fae4e}
+.day{align-self:center;background:rgba(0,0,0,.28);color:#fff;font-size:13px;padding:2px 10px;border-radius:12px;margin:6px 0}
+#empty{background:rgba(0,0,0,.28);color:#fff;border-radius:16px;padding:6px 14px;font-size:14px}
+#list #empty{background:none;border-radius:0}
+#bar{background:transparent;border:0;padding:6px 8px}
+#bar input[type=text]{background:var(--bg);border:0;border-radius:22px;padding:12px 16px;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+#bar .ib{background:var(--bg);width:44px;height:44px}
+#drawer{position:absolute;left:0;top:0;bottom:0;width:290px;max-width:82%;background:var(--bg);z-index:6;display:flex;flex-direction:column;box-shadow:2px 0 12px rgba(0,0,0,.3)}
+#scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:5}
+.dp{background:var(--hd);color:#fff;padding:20px 16px;display:flex;flex-direction:column;gap:10px}
+.av.big{width:64px;height:64px;font-size:26px}
+#me{padding:0;border:0;color:#fff;font-size:14px;flex-direction:column;align-items:flex-start;gap:4px}
+#me .lnk{color:#fff;padding:0;text-decoration:underline}
+.di{border:0;background:none;text-align:left;padding:14px 18px;font-size:16px;cursor:pointer}
+.di:hover{background:var(--panel)}
+.b{font-size:var(--fs,15px)}
+#set{position:absolute;inset:0;background:var(--bg);z-index:8;display:flex;flex-direction:column}
+.sh{background:var(--hd);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 12px;font-size:17px}
+.sh .ib{background:none;color:#fff}
+.sb{flex:1;overflow:auto}
+.sp{display:flex;gap:14px;align-items:center;padding:16px}
+.sg{color:var(--acc);font-weight:600;font-size:14px;padding:14px 16px 4px}
+.sr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.sr.col{flex-direction:column;align-items:stretch}
+.sr.col input{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 10px;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--acc);color:#fff}
+:root[data-bg="blue"]{--bgp:linear-gradient(160deg,#b9d4f0,#6e9fd1)}
+:root[data-bg="plain"]{--bgp:#e6ebf0}
+@media (prefers-color-scheme:dark){:root[data-bg="blue"]:not([data-theme="light"]){--bgp:linear-gradient(160deg,#17283d,#0e1621)}:root[data-bg="plain"]:not([data-theme="light"]){--bgp:#0e1621}}
+:root[data-theme="dark"][data-bg="blue"]{--bgp:linear-gradient(160deg,#17283d,#0e1621)}
+:root[data-theme="dark"][data-bg="plain"]{--bgp:#0e1621}
+</style>
+</head>
+<body>
+<div id="login">
+ <div class="card">
+  <h1>Messenjer</h1>
+  <div id="a1">
+   <p id="atitle">Username tanlang</p>
+   <form id="af" autocomplete="on">
+    <div class="fld"><span class="at">@</span><input id="uname" name="username" autocomplete="username" placeholder="username" maxlength="24" autocapitalize="none" spellcheck="false"><span id="ok"></span></div>
+    <div class="hint" id="uh"></div>
+    <div class="fld hide" id="pwrow"><input id="pw" name="password" type="password" autocomplete="new-password" placeholder="Parol o‘rnating (kamida 8 belgi)"><button type="button" class="lnk" id="eye">Ko‘rsat</button></div>
+    <div class="hint" id="ph"></div>
+    <button class="btn" id="go1" type="submit" disabled>Davom etish</button>
+   </form>
+   <button class="lnk" id="swm" type="button">Akkauntim bor, kirish</button>
+  </div>
+  <div id="a2" class="hide">
+   <p>Gmail akkauntingizni ulang. Bu bosqich majburiy: parolni unutsangiz tiklash va bitta Gmail — bitta akkaunt qoidasi uchun kerak.</p>
+   <div class="fld"><input id="gm" type="email" placeholder="ism@gmail.com" autocomplete="email"></div>
+   <div class="hint" id="gh"></div>
+   <button class="btn" id="go2" type="button">Kod yuborish</button>
+   <div id="cbox" class="hide">
+    <div class="hint" id="demo" style="text-align:center"></div>
+    <div class="fld"><input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 xonali kod" style="text-align:center;letter-spacing:6px;font-size:18px"></div>
+    <button class="btn" id="go3" type="button" disabled>Tasdiqlash</button>
+    <button class="lnk" id="resend" type="button" disabled></button>
+   </div>
+  </div>
+ </div>
+</div>
+<div id="pq" class="hide"><div class="box"><b>Parolni saqlaysizmi?</b><span style="color:var(--mut);font-size:14px">Parol Google akkauntingizdagi parol menejeriga avtomatik saqlanadi.</span><div class="row"><button class="btn sec" id="pno" type="button">Yo‘q</button><button class="btn" id="pyes" type="button">Ha</button></div></div></div>
+<div id="app">
+ <div id="side">
+  <div class="top">
+   <button class="ib" id="burger" type="button">☰</button><input id="q" placeholder="Qidirish">
+   <button class="ib" id="plus" title="Yangi">＋</button>
+   <button class="ib" id="theme" title="Mavzu">◐</button>
+  </div>
+  <div id="scrim" class="hide"></div>
+  <div id="set" class="hide">
+   <div class="sh"><button class="ib" id="sback" type="button">←</button><b>Sozlamalar</b></div>
+   <div class="sb">
+    <div class="sp"><div class="av big" id="sav"></div><div><b id="sname"></b><div class="lm" id="sinfo"></div></div></div>
+    <div class="sg">Ko‘rinish</div>
+    <div class="sr"><span>Mavzu</span><div class="seg" data-k="theme"><button data-v="auto">Avto</button><button data-v="light">Kunduzgi</button><button data-v="dark">Tungi</button></div></div>
+    <div class="sr"><span>Matn o‘lchami</span><div class="seg" data-k="fs"><button data-v="13">Kichik</button><button data-v="15">O‘rta</button><button data-v="18">Katta</button></div></div>
+    <div class="sr"><span>Chat foni</span><div class="seg" data-k="bg"><button data-v="green">Yashil</button><button data-v="blue">Ko‘k</button><button data-v="plain">Oddiy</button></div></div>
+    <div class="sg">Chat</div>
+    <div class="sr"><span>Enter bilan yuborish</span><div class="seg" data-k="enter"><button data-v="1">Ha</button><button data-v="0">Yo‘q</button></div></div>
+    <div class="sg">Xavfsizlik</div>
+    <div class="sr col"><input type="password" id="op" placeholder="Eski parol" autocomplete="current-password"><input type="password" id="np" placeholder="Yangi parol (kamida 8 belgi)" autocomplete="new-password"><button class="btn" id="chp" type="button">Parolni o‘zgartirish</button><div class="hint" id="sh2"></div></div>
+    <div class="sg">Akkaunt</div>
+    <button class="di" id="sout" type="button" style="display:block;width:100%">Chiqish</button>
+    <button class="di" id="sdel" type="button" style="display:block;width:100%;color:#e04b4b">Akkauntni o‘chirish</button>
+   </div>
+  </div>
+  <div id="drawer" class="hide"><div class="dp"><div class="av big" id="dav"></div><div id="me"></div></div><button class="di" data-a="private" type="button">👤 Yangi chat</button><button class="di" data-a="group" type="button">👥 Yangi guruh</button><button class="di" data-a="channel" type="button">📢 Yangi kanal</button><button class="di" data-a="settings" type="button">⚙️ Sozlamalar</button><button class="di" data-a="theme" type="button">🌓 Kunduzgi / tungi rejim</button></div>
+  <div id="newbox">
+   <select id="ntype"><option value="private">Shaxsiy chat</option><option value="group">Guruh</option><option value="channel">Kanal</option></select>
+   <input id="nname" placeholder="Nomi" maxlength="30">
+   <button class="btn" id="ncreate">Yaratish</button>
+  </div>
+  <div class="tabs" id="tabs">
+   <button data-f="all" class="on">Hammasi</button><button data-f="private">Chatlar</button><button data-f="group">Guruhlar</button><button data-f="channel">Kanallar</button>
+  </div>
+  <div id="list"></div>
+ </div>
+ <div id="main">
+  <div id="empty">Suhbatni tanlang yoki yangisini boshlang</div>
+  <div id="head" class="hide"><button class="ib" id="back">←</button><div class="av" id="hav"></div><div class="meta"><div class="nm" id="hnm"></div><div class="lm" id="hsub"></div></div></div>
+  <div id="msgs" class="hide"></div>
+  <div id="bar" class="hide">
+   <label class="ib" style="display:grid;place-items:center;cursor:pointer" title="Rasm">📎<input type="file" id="file" accept="image/*" hidden></label>
+   <input type="text" id="txt" placeholder="Xabar yozing" autocomplete="off">
+   <button class="ib" id="send" style="background:var(--acc);color:#fff">➤</button>
+  </div>
+  <div id="ro" class="hide">Bu kanalda faqat egasi yozadi</div>
+ </div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var KEY='messenjer_v1',S=null,filter='all',active=null,colors=['#e17076','#7bc862','#e5ca77','#65aadd','#a695e7','#ee7aae','#6ec9cb','#faa774'];
+function load(){try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function now(){return Date.now()}
+function hm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function color(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return colors[h%colors.length]}
+function seed(name){
+ var t=now();
+ return{me:name,theme:null,chats:[
+  {id:'c1',type:'private',name:'Dilnoza',own:false,msgs:[{f:'Dilnoza',x:'Salom! Yangi messenjer qanday ketyapti?',t:t-3600000}]},
+  {id:'c2',type:'group',name:'Do’stlar guruhi',own:true,msgs:[{f:'Jasur',x:'Hammaga salom 👋',t:t-7200000},{f:'Madina',x:'Bugun uchrashamizmi?',t:t-7000000}]},
+  {id:'c3',type:'channel',name:'Yangiliklar',own:false,msgs:[{f:'Yangiliklar',x:'Kanalga xush kelibsiz! Bu yerda faqat egasi yozadi.',t:t-86400000}]}
+ ]}}
+function chat(id){return S.chats.filter(function(c){return c.id===id})[0]}
+function renderList(){
+ var q=$('q').value.toLowerCase(),h='';
+ S.chats.filter(function(c){return(filter==='all'||c.type===filter)&&c.name.toLowerCase().indexOf(q)>-1})
+ .sort(function(a,b){return last(b).t-last(a).t}).forEach(function(c){
+  var l=last(c),pre=l.img?'🖼 Rasm':l.x;
+  if(c.type!=='private'&&l.f&&l.f!==c.name)pre=(l.f===S.me?'Siz':l.f)+': '+pre;
+  h+='<div class="item'+(active===c.id?' on':'')+'" data-id="'+c.id+'"><div class="av" style="background:'+color(c.name)+'">'+esc(c.name[0].toUpperCase())+'</div><div class="meta"><div class="nm">'+(c.type==='channel'?'📢 ':c.type==='group'?'👥 ':'')+esc(c.name)+'</div><div class="lm">'+esc(pre)+'</div></div><div class="tm">'+(l.f===S.me&&l.t?'<span class="ck">✓✓</span>':'')+(l.t?hm(l.t):'')+(c.unread?'<div class="bdg">'+c.unread+'</div>':'')+'</div></div>'});
+ $('list').innerHTML=h||'<div id="empty" style="padding:30px;text-align:center;color:var(--mut)">Hech narsa topilmadi</div>'}
+function last(c){return c.msgs.length?c.msgs[c.msgs.length-1]:{x:'Hali xabar yo‘q',t:0}}
+function open(id){
+ active=id;var c=chat(id);c.unread=0;save();
+ $('empty').classList.add('hide');$('head').classList.remove('hide');$('msgs').classList.remove('hide');
+ var ro=c.type==='channel'&&!c.own;
+ $('bar').classList.toggle('hide',ro);$('ro').classList.toggle('hide',!ro);
+ $('hav').style.background=color(c.name);$('hav').textContent=c.name[0].toUpperCase();
+ $('hnm').textContent=c.name;
+ $('hsub').textContent=c.type==='private'?'onlayn':c.type==='group'?'guruh':'kanal';
+ $('app').classList.add('chat');renderMsgs();renderList();
+ if(!ro)$('txt').focus()}
+function dayLabel(t){var d=new Date(t),n=new Date(),y=new Date(n-864e5);return d.toDateString()===n.toDateString()?'Bugun':d.toDateString()===y.toDateString()?'Kecha':d.getDate()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear()}
+function renderMsgs(){
+ var c=chat(active),h='',lastDay='';if(!c)return;
+ c.msgs.forEach(function(m){
+  var me=m.f===S.me,dk=new Date(m.t).toDateString();if(dk!==lastDay){lastDay=dk;h+='<div class="day">'+dayLabel(m.t)+'</div>'}
+  h+='<div class="b'+(me?' me':'')+'">'+(c.type==='group'&&!me?'<div class="who">'+esc(m.f)+'</div>':'')+(m.img?'<img src="'+m.img+'" alt="">':'')+(m.x?esc(m.x):'')+'<div class="t">'+hm(m.t)+(me?' <span class="ck">✓✓</span>':'')+'</div></div>'});
+ var el=$('msgs');el.innerHTML=h;el.scrollTop=el.scrollHeight}
+var replies=['Ha, tushundim 👍','Qiziq ekan!','Keyinroq gaplashamiz','Zo‘r, rahmat!','Hmm, o‘ylab ko‘raman','Albatta!'];
+function push(c,m){c.msgs.push(m);if(m.f!==S.me&&active!==c.id)c.unread=(c.unread||0)+1;save();if(active===c.id)renderMsgs();renderList()}
+function sendMsg(x,img){
+ var c=chat(active);if(!c||(!x&&!img))return;
+ push(c,{f:S.me,x:x||'',img:img||null,t:now()});
+ if(c.type==='private'){if(active===c.id)$('hsub').textContent='yozmoqda…';setTimeout(function(){if(active===c.id)$('hsub').textContent='onlayn';push(c,{f:c.name,x:replies[Math.floor(Math.random()*replies.length)],t:now()})},900)}
+ if(c.type==='group'&&c.msgs.length%3===0){setTimeout(function(){push(c,{f:'Jasur',x:replies[Math.floor(Math.random()*replies.length)],t:now()})},1200)}}
+function doSend(){var v=$('txt').value.trim();if(!v)return;$('txt').value='';sendMsg(v)}
+$('send').onclick=doSend;
+$('txt').onkeydown=function(e){if(e.key==='Enter'&&(!S.set||S.set.enter!=='0'))doSend()};
+$('file').onchange=function(e){
+ var f=e.target.files[0];if(!f)return;
+ var r=new FileReader();r.onload=function(){
+  var im=new Image();im.onload=function(){
+   var s=Math.min(1,640/Math.max(im.width,im.height)),cv=document.createElement('canvas');
+   cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+   sendMsg('',cv.toDataURL('image/jpeg',.7))};im.src=r.result};
+ r.readAsDataURL(f);e.target.value=''};
+$('list').onclick=function(e){var it=e.target.closest('.item');if(it)open(it.dataset.id)};
+$('back').onclick=function(){$('app').classList.remove('chat');active=null;renderList()};
+$('q').oninput=renderList;
+$('tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;filter=b.dataset.f;
+ Array.prototype.forEach.call($('tabs').children,function(x){x.classList.toggle('on',x===b)});renderList()};
+$('plus').onclick=function(){$('newbox').classList.toggle('show')};
+$('ncreate').onclick=function(){
+ var n=$('nname').value.trim(),t=$('ntype').value;if(!n)return;
+ if(t==='private'){
+  var k=n.replace('@','').toLowerCase(),f=null,u;
+  for(u in DIR){if(u===k||DIR[u]===k)f=u}
+  users().forEach(function(x){if(x.u===k||x.id===k)f=x.u});
+  if(!f||f===S.me){$('nname').value='';$('nname').placeholder='Topilmadi, qayta urinib ko‘ring';return}
+  var ex=S.chats.filter(function(c){return c.type==='private'&&c.name.toLowerCase()===f})[0];
+  if(ex){$('nname').value='';$('newbox').classList.remove('show');open(ex.id);return}
+  n=f.charAt(0).toUpperCase()+f.slice(1);
+ }
+ var c={id:'c'+now(),type:$('ntype').value,name:n,own:true,msgs:[]};
+ S.chats.push(c);save();$('nname').value='';$('newbox').classList.remove('show');renderList();open(c.id)};
+$('theme').onclick=function(){
+ var d=document.documentElement,dark=getComputedStyle(d).getPropertyValue('--bg').trim()==='#17212b';
+ var t=dark?'light':'dark';d.setAttribute('data-theme',t);S.theme=t;save()};
+var DIR={dilnoza:'30571924',jasur:'48201937',madina:'77120458',admin:'10000001'},UK='messenjer_users',SK='messenjer_session',mode='reg',draft={},re=/^[a-z][a-z0-9_]{4,23}$/;
+function users(){try{return JSON.parse(localStorage.getItem(UK))||[]}catch(e){return[]}}
+function saveUsers(a){try{localStorage.setItem(UK,JSON.stringify(a))}catch(e){}}
+function taken(u){return !!DIR[u]||users().some(function(x){return x.u===u})}
+function hash(s){try{var b=new TextEncoder().encode('msg:'+s);return crypto.subtle.digest('SHA-256',b).then(function(d){return Array.prototype.map.call(new Uint8Array(d),function(x){return('0'+x.toString(16)).slice(-2)}).join('')})}catch(e){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return Promise.resolve('x'+h)}}
+function uval(){return $('uname').value.trim().replace(/^@/,'').toLowerCase()}
+function mark(t,c){$('ok').textContent=t;$('ok').className=c||''}
+function check(){
+ var u=uval(),pw=$('pw').value,okU=false;
+ if(mode==='reg'){
+  if(!u){mark('');$('uh').textContent=''}
+  else if(!re.test(u)&&u!=='uzb'){mark('✕','bad');$('uh').textContent='5–24 belgi: a–z, 0–9, _ ; harf bilan boshlansin'}
+  else if(taken(u)){mark('✕','bad');$('uh').textContent='Bu username band'}
+  else{mark('✓','good');$('uh').textContent='Bo‘sh, olishingiz mumkin';okU=true}
+  $('pwrow').classList.toggle('hide',!okU);
+  $('ph').textContent=okU&&pw&&pw.length<8?'Kamida 8 belgi kerak':'';
+  $('go1').disabled=!(okU&&pw.length>=8)
+ }else{$('go1').disabled=!(u&&pw)}}
+function setMode(m){
+ mode=m;var r=m==='reg';
+ $('atitle').textContent=r?'Username tanlang':'Akkauntga kirish';
+ $('go1').textContent=r?'Davom etish':'Kirish';
+ $('swm').textContent=r?'Akkauntim bor, kirish':'Yangi akkaunt ochish';
+ $('pw').placeholder=r?'Parol o‘rnating (kamida 8 belgi)':'Parol';
+ $('pw').setAttribute('autocomplete',r?'new-password':'current-password');
+ $('pwrow').classList.toggle('hide',r);
+ mark('');$('uh').textContent='';$('ph').textContent='';check()}
+function enter(a){
+ KEY='messenjer_v1_'+a.u;S=load()||seed(a.u);S.me=a.u;
+ try{localStorage.setItem(SK,a.u)}catch(e){}
+ $('login').classList.add('hide');
+ $('me').innerHTML='<span>'+(a.u==='uzb'?'👑 ':'')+'@'+esc(a.u)+' · ID '+a.id+'</span><button class="lnk" id="out" type="button">Chiqish</button>';
+ $('out').onclick=function(){try{localStorage.removeItem(SK)}catch(e){}location.reload()};
+ if(S.theme)document.documentElement.setAttribute('data-theme',S.theme);
+ $('dav').textContent=a.u[0].toUpperCase();$('dav').style.background=color(a.u);applySet();
+ save();renderList()}
+$('uname').oninput=check;$('pw').oninput=check;
+$('eye').onclick=function(){var p=$('pw'),s=p.type==='password';p.type=s?'text':'password';$('eye').textContent=s?'Yashir':'Ko‘rsat'};
+$('swm').onclick=function(){setMode(mode==='reg'?'login':'reg')};
+$('af').onsubmit=function(e){
+ e.preventDefault();if($('go1').disabled)return;
+ var u=uval(),pw=$('pw').value;
+ if(mode==='reg'){draft={u:u,pw:pw};$('pq').classList.remove('hide')}
+ else{
+  var a=users().filter(function(x){return x.u===u})[0];
+  if(!a){$('ph').textContent='Username yoki parol noto‘g‘ri';return}
+  hash(u+pw).then(function(h){if(h!==a.h){$('ph').textContent='Username yoki parol noto‘g‘ri';return}enter(a)})}};
+function afterPq(){$('pq').classList.add('hide');$('a1').classList.add('hide');$('a2').classList.remove('hide')}
+$('pno').onclick=afterPq;
+$('pyes').onclick=function(){
+ try{if(window.PasswordCredential&&navigator.credentials){navigator.credentials.store(new PasswordCredential({id:draft.u,password:draft.pw,name:'@'+draft.u}))}}catch(e){}
+ afterPq()};
+var cur=null,cd=null;
+function validG(){
+ var g=$('gm').value.trim().toLowerCase();
+ if(!/^[a-z0-9._]+@gmail\.com$/.test(g)){$('gh').textContent='To‘g‘ri Gmail manzil kiriting (…@gmail.com)';return null}
+ if(users().some(function(x){return x.gmail===g})){$('gh').textContent='Bu Gmail boshqa akkauntga ulangan';return null}
+ return g}
+function cool(s){
+ clearInterval(cd);var r=$('resend');r.disabled=true;r.textContent='Qayta yuborish: '+s+' s';
+ cd=setInterval(function(){s--;if(s<=0){clearInterval(cd);r.disabled=false;r.textContent='Kodni qayta yuborish'}else r.textContent='Qayta yuborish: '+s+' s'},1000)}
+function sendCode(){
+ var g=validG();if(!g)return;
+ cur={g:g,c:String(Math.floor(1e5+Math.random()*9e5)),exp:now()+300000,tries:0};
+ $('cbox').classList.remove('hide');$('gm').readOnly=true;$('go2').classList.add('hide');
+ $('gh').textContent=g+' manziliga 6 xonali kod yuborildi. Kod 5 daqiqa amal qiladi.';
+ $('demo').textContent='Sinov rejimi: haqiqiy xat hali yuborilmaydi. Kodingiz: '+cur.c;
+ $('code').value='';$('go3').disabled=true;$('code').focus();cool(30)}
+$('go2').onclick=sendCode;$('resend').onclick=sendCode;
+$('code').oninput=function(){this.value=this.value.replace(/\D/g,'').slice(0,6);$('go3').disabled=this.value.length!==6};
+$('go3').onclick=function(){
+ if(!cur)return;
+ if(now()>cur.exp){$('gh').textContent='Kod muddati tugadi, yangisini oling';$('go3').disabled=true;return}
+ if($('code').value!==cur.c){cur.tries++;
+  if(cur.tries>=5){cur.c='x';$('gh').textContent='Juda ko‘p xato. Yangi kod oling';$('go3').disabled=true;return}
+  $('gh').textContent='Kod noto‘g‘ri ('+(5-cur.tries)+' urinish qoldi)';return}
+ var g=cur.g;
+ if(!/^[a-z0-9._]+@gmail\.com$/.test(g)){$('gh').textContent='To‘g‘ri Gmail manzil kiriting (…@gmail.com)';return}
+ if(users().some(function(x){return x.gmail===g})){$('gh').textContent='Bu Gmail boshqa akkauntga ulangan';return}
+ $('go2').disabled=true;$('gh').textContent='Google bilan ulanmoqda…';
+ hash(draft.u+draft.pw).then(function(h){setTimeout(function(){
+  var all=users(),id;do{id=String(Math.floor(1e7+Math.random()*9e7))}while(all.some(function(x){return x.id===id}));
+  if(draft.u==='uzb')id='10000000';var a={u:draft.u,id:id,h:h,gmail:g};all.push(a);saveUsers(all);enter(a)},800)})};
+$('ntype').onchange=function(){$('nname').placeholder=$('ntype').value==='private'?'@username yoki ID raqam':'Nomi'};
+$('ntype').onchange();
+function dr(s){$('drawer').classList.toggle('hide',!s);$('scrim').classList.toggle('hide',!s)}
+$('burger').onclick=function(){dr(true)};$('scrim').onclick=function(){dr(false)};
+$('drawer').onclick=function(e){var b=e.target.closest('.di');if(!b)return;dr(false);
+ if(b.dataset.a==='settings'){openSet();return}
+ if(b.dataset.a==='theme'){$('theme').click();return}
+ $('ntype').value=b.dataset.a;$('ntype').onchange();$('newbox').classList.add('show');$('nname').focus()};
+function applySet(){
+ var s=S.set=S.set||{fs:'15',bg:'green',enter:'1'},d=document.documentElement,th=S.theme||'auto';
+ d.style.setProperty('--fs',s.fs+'px');
+ if(s.bg==='green')d.removeAttribute('data-bg');else d.setAttribute('data-bg',s.bg);
+ Array.prototype.forEach.call(document.querySelectorAll('#set .seg'),function(g){
+  var v=g.dataset.k==='theme'?th:String(s[g.dataset.k]);
+  Array.prototype.forEach.call(g.children,function(b){b.classList.toggle('on',b.dataset.v===v)})})}
+function openSet(){
+ var a=users().filter(function(x){return x.u===S.me})[0]||{};
+ $('sav').textContent=S.me[0].toUpperCase();$('sav').style.background=color(S.me);
+ $('sname').textContent='@'+S.me;$('sinfo').textContent='ID '+a.id+' · '+a.gmail;
+ applySet();$('set').classList.remove('hide')}
+$('sback').onclick=function(){$('set').classList.add('hide')};
+$('set').onclick=function(e){
+ var b=e.target.closest('.seg button');if(!b)return;
+ var k=b.parentNode.dataset.k,v=b.dataset.v;
+ if(k==='theme'){S.theme=v==='auto'?null:v;if(v==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',v)}
+ else S.set[k]=v;
+ save();applySet()};
+$('chp').onclick=function(){
+ var a=users().filter(function(x){return x.u===S.me})[0],o=$('op').value,n=$('np').value,m=$('sh2');
+ if(!a)return;
+ if(n.length<8){m.textContent='Yangi parol kamida 8 belgi bo‘lsin';return}
+ hash(S.me+o).then(function(h){
+  if(h!==a.h){m.textContent='Eski parol noto‘g‘ri';return}
+  hash(S.me+n).then(function(h2){var all=users();all.forEach(function(x){if(x.u===S.me)x.h=h2});saveUsers(all);$('op').value='';$('np').value='';m.textContent='Parol o‘zgartirildi ✓'})})};
+$('sout').onclick=function(){$('out').click()};
+var dc=0;
+$('sdel').onclick=function(){
+ if(!dc){dc=1;$('sdel').textContent='Ishonchingiz komilmi? Yana bosing';setTimeout(function(){dc=0;$('sdel').textContent='Akkauntni o‘chirish'},4000);return}
+ try{localStorage.removeItem('messenjer_v1_'+S.me);localStorage.removeItem(SK)}catch(e){}
+ saveUsers(users().filter(function(x){return x.u!==S.me}));location.reload()};
+var sess=null;try{sess=localStorage.getItem(SK)}catch(e){}
+var sa=sess&&users().filter(function(x){return x.u===sess})[0];
+if(sa)enter(sa);else setMode('reg');
+})();
+</script>
+</body>
+</html>
